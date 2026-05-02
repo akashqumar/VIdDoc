@@ -15,6 +15,7 @@ from app.schemas.schemas import (
     PDFResponse, DashboardStats,
 )
 from app.services.auth import get_current_user
+from app import metrics as met
 
 router = APIRouter(prefix="/api", tags=["Uploads & Processing"])
 
@@ -77,6 +78,11 @@ async def upload_video(
     await db.commit()
     await db.refresh(upload)
     await db.refresh(job)
+
+    # ── metrics ──
+    met.UPLOADS_TOTAL.labels(source_type="file").inc()
+    met.UPLOAD_SIZE_BYTES.labels(source_type="file").observe(file_size)
+    met.JOBS_CREATED.inc()
 
     # Trigger background processing
     from app.pipeline.tasks import process_video_task, process_video_inline, CELERY_AVAILABLE

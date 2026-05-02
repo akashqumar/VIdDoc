@@ -147,6 +147,36 @@ PYTHONPATH=. celery -A celery_worker.celery_app worker --loglevel=info
 | GET | `/api/pdfs/{id}/download` | Download PDF |
 | GET | `/api/dashboard` | Dashboard stats |
 | GET | `/api/health` | Health check |
+| GET | `/metrics` | Prometheus metrics |
+
+---
+
+## 📊 Observability (Prometheus & Grafana)
+
+The pipeline comes with a built-in, end-to-end observability stack.
+
+### Starting the Monitoring Stack
+
+The observability stack (Prometheus & Grafana) is integrated directly into the main `docker-compose.yml` file and automatically starts with the backend application.
+
+```bash
+# Start all services (Backend, DB, Redis, Worker, Prometheus, Grafana)
+docker-compose up -d --build
+```
+
+### Accessing Dashboards
+
+1. Navigate to **[http://localhost:3000](http://localhost:3000)**
+2. Default login: `admin` / `admin`
+3. The **VidDoc AI — Pipeline Observability** dashboard is automatically provisioned and ready.
+
+### Metrics Tracked
+
+- **HTTP Metrics**: Request rates, endpoint latency (p50/p95), in-flight requests.
+- **Pipeline Durations**: Fine-grained timings for each stage (Download, Extraction, OCR, Transcription, Structuring, PDF).
+- **OCR Details**: Frames per second, OCR confidence scores, and text extraction length.
+- **YouTube Insights**: Success vs Failure rates, downloaded file sizes.
+- **PDF Tracking**: Generated PDF sizes, page counts.
 
 ---
 

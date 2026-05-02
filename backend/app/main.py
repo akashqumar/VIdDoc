@@ -2,16 +2,18 @@
 VidDoc AI — FastAPI Application Entry Point
 """
 import os
+import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
 from app.config import settings
 from app.database import init_db
 from app.routers import auth, api
+from app import metrics as m
 
 
 @asynccontextmanager
@@ -27,6 +29,48 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+
+# ─── Prometheus metrics middleware ──────────────────────────────
+@app.middleware("http")
+async def prometheus_middleware(request: Request, call_next):
+    """Track HTTP request count, latency, and in-flight gauge."""
+    # Skip the /metrics endpoint itself to avoid recursion
+    if request.url.path == "/metrics":
+        return await call_next(request)
+
+    method = request.method
+    # Normalize path: remove IDs to keep cardinality low
+    path = request.url.path
+    for segment in path.split("/"):
+        if len(segment) > 30 or (len(segment) > 8 and "-" in segment):
+            path = path.replace(segment, "{id}")
+
+    m.HTTP_ACTIVE_REQUESTS.inc()
+    start = time.monotonic()
+    try:
+        response = await call_next(request)
+        status = str(response.status_code)
+        return response
+    except Exception:
+        status = "500"
+        raise
+    finally:
+        duration = time.monotonic() - start
+        m.HTTP_REQUEST_TOTAL.labels(method=method, endpoint=path, status=status).inc()
+        m.HTTP_REQUEST_DURATION.labels(method=method, endpoint=path).observe(duration)
+        m.HTTP_ACTIVE_REQUESTS.dec()
+
+
+# ─── Prometheus metrics endpoint ────────────────────────────────
+@app.get("/metrics", include_in_schema=False)
+async def metrics_endpoint():
+    """Prometheus scrape target."""
+    return Response(
+        content=m.get_metrics(),
+        media_type=m.get_content_type(),
+    )
+
 
 # CORS
 app.add_middleware(
