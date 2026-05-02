@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VidDoc AI — Video to PDF Converter</title>
+  <meta name="description" content="AI-powered video to structured PDF converter. Extract knowledge from educational and technical videos automatically.">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+</head>
+<body>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="#" class="navbar-brand" onclick="navigate('home')">
+        <div class="logo-icon">📄</div>
+        <span class="gradient-text">VidDoc AI</span>
+      </a>
+      <div class="navbar-links" id="navLinks"></div>
+    </div>
+  </nav>
+
+  <!-- App Container -->
+  <main id="app"></main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
