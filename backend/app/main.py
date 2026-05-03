@@ -86,7 +86,12 @@ app.include_router(auth.router)
 app.include_router(api.router)
 
 # Serve frontend static files
+# Try local development path first (parent of backend folder)
 frontend_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "frontend")
+if not os.path.isdir(frontend_dir):
+    # Try Docker path (sibling to app folder since backend is copied to /app)
+    frontend_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend")
+
 if os.path.isdir(frontend_dir):
     app.mount("/assets", StaticFiles(directory=os.path.join(frontend_dir, "assets")), name="assets")
     app.mount("/css", StaticFiles(directory=os.path.join(frontend_dir, "css")), name="css")

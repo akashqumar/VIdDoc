@@ -177,6 +177,7 @@ docker-compose up -d --build
 - **OCR Details**: Frames per second, OCR confidence scores, and text extraction length.
 - **YouTube Insights**: Success vs Failure rates, downloaded file sizes.
 - **PDF Tracking**: Generated PDF sizes, page counts.
+- **Redis Stats**: Memory usage, connection counts, and commands via the included Redis Exporter dashboard.
 
 ---
 

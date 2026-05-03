@@ -10,3 +10,9 @@ scrape_configs:
         labels:
           service: "viddoc-ai"
           environment: "development"
+
+  - job_name: "redis"
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+        labels:
+          service: "redis"
